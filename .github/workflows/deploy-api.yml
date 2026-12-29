@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "frequency/apps/api/**"
+      - "apps/api/**"
       - ".github/workflows/deploy-api.yml"
 
 permissions:
@@ -15,7 +15,7 @@ concurrency: deploy-api
 
 defaults:
   run:
-    working-directory: frequency/apps/api
+    working-directory: apps/api
 
 jobs:
   deploy:
@@ -28,8 +28,8 @@ jobs:
 
       - uses: actions/setup-go@v6
         with:
-          go-version-file: frequency/apps/api/go.mod
-          cache-dependency-path: frequency/apps/api/go.sum
+          go-version-file: apps/api/go.mod
+          cache-dependency-path: apps/api/go.sum
 
       - name: Check formatting
         run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
