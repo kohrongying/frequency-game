@@ -18,7 +18,7 @@ web-lint:
 test:
 	cd apps/api && go test ./...
 
-# The Firebase tests below and emulators need Java 21 or later .
+# The Firebase tests below and emulators need Java 21 or later.
 test-rules:
 	cd firebase && npm test
 

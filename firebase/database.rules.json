@@ -1,0 +1,48 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        "public": {
+          ".read": "auth != null && root.child('rooms/' + $code + '/members/' + auth.uid).exists()"
+        },
+        "cards": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid"
+          }
+        }
+      }
+    },
+    "live": {
+      "$code": {
+        ".read": "auth != null && root.child('rooms/' + $code + '/members/' + auth.uid).exists()",
+        "needle": {
+          // Every check is in .write, not .validate, so that writing or deleting
+          // a single field below the needle cannot get around any of them.
+          // Line by line: who may write, when, the position, and who has control.
+          // A needle left from an earlier phase counts as never touched.
+          ".write": "auth != null && root.child('rooms/' + $code + '/members/' + auth.uid).exists() && root.child('rooms/' + $code + '/public/players/' + auth.uid).exists() && root.child('rooms/' + $code + '/public/turn/authorUid').val() !== auth.uid
+            && root.child('rooms/' + $code + '/public/phase').val() === 'guessing' && now < root.child('rooms/' + $code + '/public/deadline').val() && newData.child('phaseId').val() === root.child('rooms/' + $code + '/public/phaseId').val()
+            && newData.child('value').isNumber() && newData.child('value').val() >= 0 && newData.child('value').val() <= 100 && newData.child('value').val() % 1 === 0
+            && newData.child('by').val() === auth.uid && newData.child('grab').isNumber() && (data.child('phaseId').val() !== newData.child('phaseId').val() ? newData.child('grab').val() === 1 : (newData.child('grab').val() === data.child('grab').val() + 1 || (newData.child('grab').val() === data.child('grab').val() && data.child('by').val() === auth.uid)))",
+          "value": {},
+          "by": {},
+          "grab": {},
+          "phaseId": {},
+          "$other": { ".validate": false }
+        }
+      }
+    },
+    "presence": {
+      "$code": {
+        ".read": "auth != null && root.child('rooms/' + $code + '/members/' + auth.uid).exists()",
+        "$uid": {
+          // true while connected, then the server time of the disconnect.
+          ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $code + '/members/' + auth.uid).exists()",
+          ".validate": "newData.val() === true || newData.val() === now"
+        }
+      }
+    }
+  }
+}
