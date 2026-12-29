@@ -675,3 +675,8 @@ textarea {
     height: 76px;
   }
 }
+
+/* Netlify's free plan pins a 64px badge to the bottom right. Keep buttons clear of it. */
+body:has(#nl-badge-frame) .screen {
+  padding-bottom: 72px;
+}
