@@ -1,0 +1,10 @@
+[build]
+  base = "apps/web"
+  command = "npm run build"
+  publish = "dist"
+
+# Room links such as /KVTM are handled by the app.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
